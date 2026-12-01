@@ -2,6 +2,7 @@ import bcrypt from "bcryptjs";
 import crypto from "crypto";
 import Database from "better-sqlite3";
 import fs from "fs";
+import os from "os";
 import path from "path";
 
 export type UserRole = "Admin" | "Disaster Response Authority" | "Analyst";
@@ -42,8 +43,23 @@ export const LOCKOUT_DURATION_MS = 5 * 60 * 1000; // 5 minutes
 const DUMMY_BCRYPT_HASH =
   "$2b$12$C6UzMDM.H6dfI/f/IKcEe.1zP7nD2H6I4v8z8mG8xJ3G0f5mQxJ2a";
 
-const DATA_DIR = path.resolve(process.cwd(), "data");
-fs.mkdirSync(DATA_DIR, { recursive: true });
+function resolveWritableDataDir(): string {
+  const preferred = process.env.SQLITE_DB_DIR
+    ? path.resolve(process.env.SQLITE_DB_DIR)
+    : process.env.VERCEL
+    ? path.join(os.tmpdir(), "taware-data")
+    : path.resolve(process.cwd(), "data");
+  try {
+    fs.mkdirSync(preferred, { recursive: true });
+    return preferred;
+  } catch {
+    const fallback = path.join(os.tmpdir(), "taware-data");
+    fs.mkdirSync(fallback, { recursive: true });
+    return fallback;
+  }
+}
+
+const DATA_DIR = resolveWritableDataDir();
 const DB_PATH = path.join(DATA_DIR, "taware.sqlite");
 
 const db = new Database(DB_PATH);
