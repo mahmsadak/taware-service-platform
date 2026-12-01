@@ -1,0 +1,6 @@
+{
+  "name": "TAWARE AI (طوارئ)",
+  "description": "Agentic AI Disaster Assessment & Response System analyzing satellite and UAV imagery to detect hazards, assess damage, map affected zones, and coordinate emergency response.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
